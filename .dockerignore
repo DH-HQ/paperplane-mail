@@ -1,0 +1,8 @@
+node_modules
+.git
+.env
+servers.json
+.session-secret
+.revoked-sessions.json
+.user-state.json
+docs

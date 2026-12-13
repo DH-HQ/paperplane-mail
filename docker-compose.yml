@@ -1,0 +1,16 @@
+# Copy .env.example to .env, fill it in, then: docker compose up -d
+# Put a reverse proxy with HTTPS (Caddy, nginx, Traefik) in front of port 4780.
+services:
+  mail:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BIND_HOST: 0.0.0.0
+      # Keep one secret across restarts so people stay signed in:
+      # SESSION_SECRET: "paste 64+ random characters here"
+    ports:
+      - "127.0.0.1:4780:4780"
+    # Your own logo: put it in ./branding and set LOGO_FILE=branding/logo.png
+    volumes:
+      - ./branding:/app/branding:ro

@@ -1,0 +1,14 @@
+{
+  "example.com": {
+    "imapHost": "imap.example.com",
+    "imapPort": 993,
+    "smtpHost": "smtp.example.com",
+    "smtpPort": 465
+  },
+  "example.org": {
+    "imapHost": "mail.example.org",
+    "imapPort": 143,
+    "smtpHost": "mail.example.org",
+    "smtpPort": 587
+  }
+}

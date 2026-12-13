@@ -1,0 +1,39 @@
+{
+  "name": "paperplane-mail",
+  "version": "1.0.0",
+  "description": "Modern open-source webmail for any IMAP/SMTP mailbox. A self-hosted Roundcube alternative with inbox tabs, conversations and your own branding.",
+  "license": "AGPL-3.0-or-later",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "webmail",
+    "email-client",
+    "imap",
+    "smtp",
+    "self-hosted",
+    "roundcube-alternative",
+    "mail",
+    "nodejs"
+  ],
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.4",
+    "nodemailer": "^10.6.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DH-HQ/paperplane-mail.git"
+  },
+  "homepage": "https://github.com/DH-HQ/paperplane-mail#readme",
+  "bugs": {
+    "url": "https://github.com/DH-HQ/paperplane-mail/issues"
+  },
+  "author": "Developers Hub (https://developers-hub.com)"
+}
