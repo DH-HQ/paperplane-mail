@@ -1,6 +1,6 @@
 {
   "name": "paperplane-mail",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Modern open-source webmail for any IMAP/SMTP mailbox. A self-hosted Roundcube alternative with inbox tabs, conversations and your own branding.",
   "license": "AGPL-3.0-or-later",
   "main": "server.js",

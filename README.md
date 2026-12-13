@@ -38,7 +38,8 @@ The people and messages in the screenshots are fictional.
 **Reading and organizing**
 
 - Inbox tabs: Primary, Promotions, Social and Updates, sorted automatically, with a per-sender override
-- Conversation view that gathers replies from Inbox and Sent
+- Gmail-style conversations: a message and its replies show as one row with the people and a count, and open as one stacked thread that includes your own replies from Sent
+- Archive, delete, move or mark a whole conversation at once
 - Folders with unread counts; create, rename and delete your own
 - Star, archive, mark as spam, move, mark read or unread, bulk select
 - Search with operators (`from:` `to:` `subject:` `has:attachment` `is:unread` `is:starred` `before:` `after:`), in one folder or across all folders
@@ -114,7 +115,7 @@ The app listens on `127.0.0.1:4780`. Put a reverse proxy with HTTPS in front of 
 
 ## Use your own email domains and organization
 
-Everything is set in `.env`. The full list is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+Everything is set in `.env`. The full list is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md). For the people using the mailbox there is a short [user guide](docs/USER-GUIDE.md).
 
 **Limit sign-in to your domains**
 

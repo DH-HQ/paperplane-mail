@@ -485,6 +485,7 @@ function summary(m) {
     flagged: flags.has('\\Flagged'),
     answered: flags.has('\\Answered'),
     hasAttachment: hasAttachment(m.bodyStructure),
+    thread: threadOf(m),
   };
 }
 
@@ -559,7 +560,13 @@ async function searchUids(c, query) {
   return found;
 }
 
-const LIST_FIELDS = { uid: true, envelope: true, flags: true, bodyStructure: true, internalDate: true };
+const LIST_FIELDS = { uid: true, envelope: true, flags: true, bodyStructure: true, internalDate: true, headers: ['references'] };
+// The conversation a message belongs to: the first message of its reply chain.
+function threadOf(m) {
+  const e = m.envelope || {};
+  const refs = m.headers ? String(m.headers).replace(/^references:/i, '').match(/<[^<>\s]+>/g) : null;
+  return (refs && refs[0]) || e.inReplyTo || e.messageId || '';
+}
 
 function uidList(input) {
   const list = (Array.isArray(input) ? input : [input]).map(Number).filter((n) => Number.isInteger(n) && n > 0);

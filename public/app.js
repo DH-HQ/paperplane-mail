@@ -301,6 +301,44 @@
     }
   }
 
+  /* ----- Conversations: replies are shown as one row ----- */
+  // Your own replies live in Sent; this counts them per conversation.
+  let sentThreads = new Map();
+  function noteSent(items) {
+    sentThreads = new Map();
+    for (const m of items || []) if (m.thread) sentThreads.set(m.thread, (sentThreads.get(m.thread) || 0) + 1);
+  }
+  // Messages on this page, grouped by conversation. The newest message leads.
+  function listRows() {
+    const role = currentFolder().role;
+    const single = S.scope || role === 'drafts';
+    const rows = [];
+    const byThread = new Map();
+    for (const m of S.items) {
+      const known = !single && m.thread && !m.folder ? byThread.get(m.thread) : null;
+      if (known) {
+        known.items.push(m);
+        continue;
+      }
+      const row = { lead: m, items: [m], sent: 0 };
+      if (!single && m.thread && !m.folder) {
+        byThread.set(m.thread, row);
+        if (role !== 'sent') row.sent = sentThreads.get(m.thread) || 0;
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+  // "Tomas, me" for a conversation; the full name for a single message.
+  function rowPeople(row) {
+    if (row.items.length + row.sent < 2) return personName(row.lead.from[0]);
+    const names = [];
+    const add = (n) => n && !names.includes(n) && names.push(n);
+    for (const m of [...row.items].reverse()) add(isMe(m.from[0]) ? 'me' : (personName(m.from[0]) || '').split(' ')[0]);
+    if (row.sent) add('me');
+    return names.length > 3 ? [names[0], '..', ...names.slice(-2)].join(', ').replace(', ..,', ' ..') : names.join(', ');
+  }
+
   function renderList() {
     const view = $('#listView');
     const role = currentFolder().role;
@@ -309,19 +347,22 @@
       const text = S.q ? 'No messages matched your search.' : S.filter === 'starred' ? 'No starred messages.' : 'Nothing here yet.';
       view.innerHTML = `<div class="empty"><h2>${text}</h2></div>`;
     } else {
-      view.innerHTML = S.items
-        .map((m) => {
+      view.innerHTML = listRows()
+        .map((row) => {
+          const m = row.lead;
+          const n = row.items.length + row.sent;
           const itemRole = m.folder ? (S.folders.find((f) => f.path === m.folder) || {}).role : role;
           const who = (m.folder ? itemRole === 'sent' : outgoing)
             ? 'To: ' + (m.to.map(personName).join(', ') || '(no recipient)')
-            : personName(m.from[0]) || '(unknown sender)';
+            : rowPeople(row) || '(unknown sender)';
           const where = m.folder ? S.folders.find((f) => f.path === m.folder) : null;
-          return `<div class="row ${m.seen ? '' : 'unread'} ${S.selected.has(m.uid) ? 'selected' : ''}" data-uid="${m.uid}" data-folder="${esc(m.folder || '')}">
-            <label class="cb"><input type="checkbox" ${S.selected.has(m.uid) ? 'checked' : ''} ${S.scope ? 'disabled' : ''} aria-label="Select message"></label>
+          const picked = S.selected.has(m.uid);
+          return `<div class="row ${row.items.some((x) => !x.seen) ? 'unread' : ''} ${picked ? 'selected' : ''}" data-uid="${m.uid}" data-uids="${row.items.map((x) => x.uid).join(',')}" data-folder="${esc(m.folder || '')}">
+            <label class="cb"><input type="checkbox" ${picked ? 'checked' : ''} ${S.scope ? 'disabled' : ''} aria-label="Select ${n > 1 ? 'conversation' : 'message'}"></label>
             <button class="icon-btn star ${m.flagged ? 'on' : ''}" title="${m.flagged ? 'Starred' : 'Not starred'}" aria-label="Star">${icon('star', 18)}</button>
-            <div class="who">${esc(who)}</div>
-            <div class="subj">${m.folder ? `<span class="tag">${esc(where ? folderLabel(where) : m.folder)}</span>` : ''}${role === 'drafts' && !m.folder ? '<span class="tag draft">Draft</span>' : ''}${m.answered ? '<span class="tag">Replied</span>' : ''}${m.subject ? esc(m.subject) : '<span class="none">(no subject)</span>'}</div>
-            ${m.hasAttachment ? `<span class="clip" title="Has attachment">${icon('clip', 16)}</span>` : ''}
+            <div class="who">${esc(who)}${n > 1 ? `<span class="count" title="${n} messages in this conversation">${n}</span>` : ''}</div>
+            <div class="subj">${m.folder ? `<span class="tag">${esc(where ? folderLabel(where) : m.folder)}</span>` : ''}${role === 'drafts' && !m.folder ? '<span class="tag draft">Draft</span>' : ''}${row.items.some((x) => x.answered) && !row.sent ? '<span class="tag">Replied</span>' : ''}${m.subject ? esc(m.subject) : '<span class="none">(no subject)</span>'}</div>
+            ${row.items.some((x) => x.hasAttachment) ? `<span class="clip" title="Has attachment">${icon('clip', 16)}</span>` : ''}
             <div class="date">${esc(listDate(m.date))}</div>
           </div>`;
         })
@@ -345,6 +386,7 @@
   }
   function applyList(data) {
     S.items = data.items;
+    if (currentFolder().role === 'sent' && S.page === 1 && !S.q && S.filter !== 'starred') noteSent(data.items);
     S.total = data.total;
     S.pageSize = data.pageSize;
     if (data.tabs && data.tabs.unavailable) S.tabsOff = true;
@@ -391,14 +433,17 @@
       .catch(() => {});
   }
   // The Sent folder is loaded quietly too, over the background connection.
-  async function warmSent() {
+  async function warmSent(again) {
     const sent = S.folders.find((f) => f.role === 'sent');
     if (!sent) return;
     const params = { folder: sent.path, page: 1 };
     const key = JSON.stringify(params);
-    if (listCache.has(key)) return;
+    if (listCache.has(key) && !again) return;
     try {
-      remember(listCache, key, await api('/api/messages', { ...params, lane: 'aux' }, true), 30);
+      const data = await api('/api/messages', { ...params, lane: 'aux' }, true);
+      remember(listCache, key, data, 30);
+      noteSent(data.items);
+      if (!S.open && currentFolder().role !== 'sent') renderList();
     } catch (e) {
       /* it will load when opened */
     }
@@ -539,6 +584,19 @@
     return frame;
   }
 
+  function attChip(a) {
+    const type = (a.contentType || '').toLowerCase();
+    const dl = `<a class="chip-dl" href="${esc(a.url)}&download=1" download="${esc(a.filename)}" title="Download" aria-label="Download ${esc(a.filename)}">${icon('download', 16)}</a>`;
+    const label = `<span class="fname">${esc(a.filename)}</span><span class="fsize">${fileSize(a.size)}</span>`;
+    if (/^image\/(png|jpe?g|gif|webp|bmp)$/.test(type)) {
+      return `<span class="chip"><a class="chip-open" href="${esc(a.url)}" data-preview="${esc(a.url)}" data-name="${esc(a.filename)}" title="Preview">${icon('eye', 16)}${label}</a>${dl}</span>`;
+    }
+    if (type === 'application/pdf') {
+      return `<span class="chip"><a class="chip-open" href="${esc(a.url)}&preview=1" target="_blank" rel="noopener" title="Open in a new tab">${icon('eye', 16)}${label}</a>${dl}</span>`;
+    }
+    return `<span class="chip"><a class="chip-open" href="${esc(a.url)}&download=1" download="${esc(a.filename)}" title="Download">${label}</a>${dl}</span>`;
+  }
+
   function renderReader(msg) {
     const view = $('#readView');
     const from = msg.from[0] || { name: '', address: '' };
@@ -554,18 +612,6 @@
     const frame = buildFrame(msg, false);
     const warnings = senderWarnings(msg);
     if (msg.oddLinks) warnings.push(msg.oddLinks > 1 ? `${msg.oddLinks} links in this message show one web address but lead to another. They are marked in red.` : 'A link in this message shows one web address but leads to another. It is marked in red.');
-    const attChip = (a) => {
-      const type = (a.contentType || '').toLowerCase();
-      const dl = `<a class="chip-dl" href="${esc(a.url)}&download=1" download="${esc(a.filename)}" title="Download" aria-label="Download ${esc(a.filename)}">${icon('download', 16)}</a>`;
-      const label = `<span class="fname">${esc(a.filename)}</span><span class="fsize">${fileSize(a.size)}</span>`;
-      if (/^image\/(png|jpe?g|gif|webp|bmp)$/.test(type)) {
-        return `<span class="chip"><a class="chip-open" href="${esc(a.url)}" data-preview="${esc(a.url)}" data-name="${esc(a.filename)}" title="Preview">${icon('eye', 16)}${label}</a>${dl}</span>`;
-      }
-      if (type === 'application/pdf') {
-        return `<span class="chip"><a class="chip-open" href="${esc(a.url)}&preview=1" target="_blank" rel="noopener" title="Open in a new tab">${icon('eye', 16)}${label}</a>${dl}</span>`;
-      }
-      return `<span class="chip"><a class="chip-open" href="${esc(a.url)}&download=1" download="${esc(a.filename)}" title="Download">${label}</a>${dl}</span>`;
-    };
 
     view.innerHTML = `<article class="reader">
       <h1>${msg.subject ? esc(msg.subject) : '(no subject)'}</h1>
@@ -589,6 +635,7 @@
           ? `<div class="r-atts"><h3>${atts.length} attachment${atts.length > 1 ? 's' : ''}</h3><div class="chips">${atts.map(attChip).join('')}</div></div>`
           : ''
       }
+      <div class="r-thread after hidden"></div>
       <div class="r-actions">
         <button class="btn" data-action="reply">${icon('reply', 18)} Reply</button>
         <button class="btn" data-action="replyAll">${icon('replyAll', 18)} Reply all</button>
@@ -600,7 +647,7 @@
     loadThread(msg);
   }
 
-  async function openMessage(uid) {
+  async function openMessage(uid, uids) {
     const view = $('#readView');
     S.open = { uid, loading: true };
     $('#listView').classList.add('hidden');
@@ -614,6 +661,10 @@
       const key = msgKey(folder, uid);
       const item = S.items.find((m) => m.uid === uid);
       const wasUnread = Boolean(item && !item.seen);
+      // The other messages of this conversation that sit in this folder.
+      const group = (uids || []).filter((u) => u !== uid);
+      const fresh = S.items.filter((m) => group.includes(m.uid) && !m.seen);
+      if (fresh.length) api('/api/flags', { folder, uids: fresh.map((m) => m.uid), add: ['\\Seen'] }).catch(() => {});
       let msg = msgCache.get(key);
       if (msg) {
         if (wasUnread) api('/api/flags', { folder, uids: [uid], add: ['\\Seen'] }).catch(() => {});
@@ -626,12 +677,13 @@
       }
       if (!S.open || S.open.uid !== uid) return;
       if (item) msg.flagged = item.flagged;
+      msg.uids = [uid, ...group];
+      msg.fresh = fresh.map((m) => m.uid);
       S.open = msg;
       renderToolbar();
-      if (wasUnread) {
-        item.seen = true;
-        bumpUnseen(-1);
-      }
+      if (wasUnread) item.seen = true;
+      fresh.forEach((m) => (m.seen = true));
+      if (wasUnread || fresh.length) bumpUnseen(-(fresh.length + (wasUnread ? 1 : 0)));
       renderReader(msg);
     } catch (e) {
       showList();
@@ -1224,7 +1276,7 @@
     const btn = ev.target.closest('[data-action]');
     if (!btn || btn.disabled) return;
     const action = btn.dataset.action;
-    const targets = S.open ? [S.open.uid] : [...S.selected];
+    const targets = S.open ? S.open.uids || [S.open.uid] : [...S.selected];
     if (action === 'back') showList();
     else if (action === 'refresh') guard(Promise.all([loadList(), loadFolders()]));
     else if (action === 'prevPage' || action === 'nextPage') {
@@ -1239,7 +1291,7 @@
       else S.selected.clear();
       renderList();
     } else if (ev.target.id === 'moveSelect' && ev.target.value && S.open) {
-      moveTo(ev.target.value, [S.open.uid]);
+      moveTo(ev.target.value, S.open.uids || [S.open.uid]);
     } else if (ev.target.id === 'tabSelect' && ev.target.value && S.open) {
       const address = (S.open.from[0].address || '').toLowerCase();
       const tab = ev.target.value;
@@ -1260,8 +1312,10 @@
     if (ev.target.closest('.cb')) {
       if (S.scope) return;
       if (ev.target.tagName !== 'INPUT') return; // the label click re-fires on the input
-      if (ev.target.checked) S.selected.add(uid);
-      else S.selected.delete(uid);
+      for (const u of (row.dataset.uids || String(uid)).split(',').map(Number)) {
+        if (ev.target.checked) S.selected.add(u);
+        else S.selected.delete(u);
+      }
       row.classList.toggle('selected', ev.target.checked);
       renderToolbar();
       return;
@@ -1276,7 +1330,7 @@
     }
     if (item.folder && item.folder !== S.folder) S.folder = item.folder; // a result from another folder
     if (currentFolder().role === 'drafts') openDraft(uid);
-    else openMessage(uid);
+    else openMessage(uid, (row.dataset.uids || '').split(',').map(Number).filter((u) => u && u !== uid));
   });
 
   $('#readView').addEventListener('click', (ev) => {
@@ -1585,6 +1639,7 @@
       const result = await api('/api/send', p.payload);
       const warn = (result.warnings || []).join(' ');
       toast(warn || 'Message sent.', Boolean(warn));
+      setTimeout(() => warmSent(true), 2500); // the reply joins its conversation in the list
       loadFolders().catch(() => {});
       if (!S.open) loadList({ quiet: true }).catch(() => {});
     } catch (e) {
@@ -1764,22 +1819,30 @@
     } catch (e) {
       return;
     }
-    const box = $('#readView .r-thread');
-    if (!box || !S.open || S.open.uid !== msg.uid || !items.length) return;
-    box.innerHTML =
-      `<div class="t-title">${items.length} other message${items.length > 1 ? 's' : ''} in this conversation</div>` +
-      items
-        .map(
-          (m) => `<div class="t-item" data-folder="${esc(m.folder)}" data-uid="${m.uid}">
+    if (!S.open || S.open.uid !== msg.uid || !items.length) return;
+    const card = (m) => `<div class="t-item" data-folder="${esc(m.folder)}" data-uid="${m.uid}">
             <button type="button" class="t-head">
               <span class="avatar sm" style="background:${avatarColor((m.from[0] || {}).address)}">${esc((personName(m.from[0]) || '?').charAt(0))}</span>
               <span class="t-who">${esc(isMe(m.from[0]) ? 'me' : personName(m.from[0]) || '(unknown)')}</span>
-              <span class="t-subj">${esc(m.subject || '(no subject)')}</span>
+              <span class="t-subj">${esc(m.to.length ? 'to ' + m.to.map((a) => (isMe(a) ? 'me' : personName(a))).join(', ') : '')}</span>
+              ${m.hasAttachment ? `<span class="clip">${icon('clip', 15)}</span>` : ''}
               <span class="t-date">${esc(listDate(m.date))}</span>
-            </button><div class="t-body hidden"></div></div>`
-        )
-        .join('');
-    box.classList.remove('hidden');
+            </button><div class="t-body hidden"></div></div>`;
+    const at = new Date(msg.date || 0).getTime();
+    const fill = (sel, list) => {
+      const box = $(sel);
+      if (!box || !list.length) return;
+      box.innerHTML = list.map(card).join('');
+      box.classList.remove('hidden');
+    };
+    fill('#readView .r-thread:not(.after)', items.filter((m) => new Date(m.date || 0).getTime() <= at));
+    fill('#readView .r-thread.after', items.filter((m) => new Date(m.date || 0).getTime() > at));
+    const h1 = $('#readView .reader h1');
+    if (h1 && !$('.count', h1)) h1.insertAdjacentHTML('beforeend', ` <span class="count">${items.length + 1}</span>`);
+    // Messages that were still unread open by themselves.
+    for (const el of document.querySelectorAll('#readView .t-item')) {
+      if (el.dataset.folder === S.folder && (msg.fresh || []).includes(Number(el.dataset.uid))) $('.t-head', el).click();
+    }
   }
   $('#readView').addEventListener('click', async (ev) => {
     const head = ev.target.closest('.t-head');
@@ -1792,8 +1855,9 @@
     body.innerHTML = '<div class="loading">Loading…</div>';
     try {
       const m = await api(`/api/message?folder=${encodeURIComponent(item.dataset.folder)}&uid=${item.dataset.uid}`);
-      body.innerHTML = `<div class="t-meta">${esc(fmtAddrs(m.from))} · ${esc(fullDate(m.date))}</div>`;
-      body.appendChild(buildFrame(m, false));
+      const atts = m.attachments || [];
+      body.innerHTML = `<div class="t-meta">${esc(fmtAddrs(m.from))} · ${esc(fullDate(m.date))}</div><div class="t-frame"></div>${atts.length ? `<div class="chips">${atts.map(attChip).join('')}</div>` : ''}`;
+      $('.t-frame', body).appendChild(buildFrame(m, false));
       body.dataset.loaded = '1';
     } catch (e) {
       body.innerHTML = '<div class="loading">Could not load this message.</div>';

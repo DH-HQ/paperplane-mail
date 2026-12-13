@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Conversations in the message list: a message and its replies show as one row, with the people in it and a message count that includes your replies from Sent
+- The reader shows the whole conversation in order, older messages folded, unread ones open, with their attachments
+- Archive, delete, move, mark unread and select act on the whole conversation
+- New user guide: `docs/USER-GUIDE.md`
+
 ## 1.1.0
 
 - Installable as an app on phones and computers (web app manifest, service worker, app icons)
