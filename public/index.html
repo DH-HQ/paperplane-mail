@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{APP_NAME}}</title>
   <link rel="icon" href="{{FAVICON_URL}}?v={{V}}">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{{TOUCH_ICON_URL}}?v={{V}}">
+  <meta name="theme-color" content="{{THEME_COLOR}}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="{{APP_NAME}}">
   <link rel="stylesheet" href="style.css?v={{V}}">
   {{ACCENT_STYLE}}
 </head>
@@ -29,6 +35,7 @@
         <button type="button" class="btn" id="amSetName">Change display name</button>
         <button type="button" class="btn" id="amSignature">Signature</button>
         <button type="button" class="btn" id="amNotify">Desktop notifications: Off</button>
+        <button type="button" class="btn hidden" id="amInstall">Install app</button>
         <button type="button" class="btn" id="amSignOut">Sign out</button>
         <button type="button" class="link-btn" id="amSignOutAll">Sign out of all devices</button>
       </div>

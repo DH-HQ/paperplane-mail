@@ -58,7 +58,11 @@ if (!cfg.server && !Object.keys(cfg.domainServers).length) {
 }
 
 // How the app introduces itself. Every organization can use its own name, logo and colour.
-const hex = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || '').trim()) ? String(v).trim().toLowerCase() : '');
+// Accepts d12127 or "#d12127" (in .env an unquoted # starts a comment).
+const hex = (v) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(v || '').trim());
+  return m ? '#' + m[1].toLowerCase() : '';
+};
 const brandFile = (v) => {
   if (!v) return '';
   const file = path.resolve(__dirname, v);
@@ -70,6 +74,9 @@ const brand = {
   faviconFile: brandFile(env.FAVICON_FILE),
   accent: hex(env.ACCENT_COLOR),
   loginHint: (env.LOGIN_HINT || 'Use your email address and its usual password.').trim().slice(0, 200),
+  // The installed app: name under its icon, and the icon (a square PNG, 512 px or larger).
+  shortName: (env.APP_SHORT_NAME || 'Mail').trim().slice(0, 12),
+  iconFile: brandFile(env.APP_ICON_FILE),
 };
 // Next to the logo: the app name, or just "Mail" when the logo already carries the name.
 brand.logoText = (env.LOGO_TEXT === undefined ? (brand.logoFile ? 'Mail' : brand.appName) : env.LOGO_TEXT).trim().slice(0, 60);
@@ -715,6 +722,8 @@ const page = fs
       LOGO_TEXT: escapeHtml(brand.logoText),
       LOGIN_HINT: escapeHtml(brand.loginHint),
       LOGO_URL: brand.logoFile ? 'brand/logo' : 'logo.svg',
+      TOUCH_ICON_URL: brand.iconFile ? 'brand/icon' : 'icons/icon-192.png',
+      THEME_COLOR: brand.accent || '#2457d6',
       FAVICON_URL: brand.faviconFile ? 'brand/favicon' : 'favicon.svg',
       V: assetVersion,
       ACCENT_STYLE: brand.accent
@@ -728,6 +737,36 @@ app.get(['/', '/index.html'], (req, res) => {
   res.type('html').send(page);
 });
 app.get('/brand/logo', (req, res) => (brand.logoFile ? res.sendFile(brand.logoFile, { maxAge: '7d' }) : res.redirect('/logo.svg')));
+app.get('/brand/icon', (req, res) => (brand.iconFile ? res.sendFile(brand.iconFile, { maxAge: '7d' }) : res.redirect('/icons/icon-512.png')));
+
+// Lets phones and computers install the app (home screen icon, own window).
+app.get('/manifest.webmanifest', (req, res) => {
+  const own = brand.iconFile ? [{ src: 'brand/icon?v=' + assetVersion, sizes: '512x512', type: 'image/png', purpose: 'any' }] : null;
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  res.type('application/manifest+json').send(
+    JSON.stringify({
+      name: brand.appName,
+      short_name: brand.shortName,
+      description: 'Email for your organization',
+      id: '/',
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+      background_color: '#f6f3ee',
+      theme_color: brand.accent || '#2457d6',
+      icons: own || [
+        { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    })
+  );
+});
+const serviceWorker = fs.readFileSync(path.join(publicDir, 'sw.js'), 'utf8').replace(/\{\{V\}\}/g, assetVersion);
+app.get('/sw.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  res.type('application/javascript').send(serviceWorker);
+});
 app.get('/brand/favicon', (req, res) => (brand.faviconFile ? res.sendFile(brand.faviconFile, { maxAge: '7d' }) : res.redirect('/favicon.svg')));
 
 app.use(

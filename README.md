@@ -8,6 +8,7 @@
 - **No database, nothing to migrate.** Mail stays on your mail server. Paperplane stores no messages and no passwords on disk.
 - **Runs anywhere Node.js runs.** A small VPS, Docker, or the Node.js app feature of cPanel shared hosting.
 - **Your brand.** Set a name, logo and accent colour in one file. No code changes.
+- **Installs like an app.** Add it to a phone's home screen or a computer's desktop: own icon, own window, no app store.
 
 ## Contents
 
@@ -53,6 +54,13 @@ The people and messages in the screenshots are fictional.
 - Address suggestions from people you have written to
 - Drag and drop attachments, paste images inline
 - Reply, reply all and forward (forwarding keeps the original attachments)
+
+**Install it as an app**
+
+- Android, Windows, macOS and Linux (Chrome or Edge): open the account menu and choose **Install app**
+- iPhone and iPad (Safari): tap Share, then **Add to Home Screen**
+- Opens in its own window with your organization's icon and name
+- Starts instantly, even on a slow connection. Only the app's own files are kept on the device; mail is never stored there
 
 **Look and feel**
 
@@ -118,9 +126,11 @@ ALLOWED_DOMAINS=yourcompany.com,yourcompany.co.uk
 
 ```ini
 APP_NAME=Acme Mail
+APP_SHORT_NAME=Acme Mail
+APP_ICON_FILE=branding/icon.png
 LOGO_FILE=branding/logo.png
 FAVICON_FILE=branding/favicon.png
-ACCENT_COLOR=#0f766e
+ACCENT_COLOR=0f766e
 LOGIN_HINT=Use your Acme email address and its usual password.
 ```
 

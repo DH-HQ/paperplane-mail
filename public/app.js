@@ -58,7 +58,7 @@
     try {
       res = await fetch(url, opts);
     } catch (e) {
-      throw Object.assign(new Error('The mail app is not running. Start it again and reload this page.'), { code: 'offline' });
+      throw Object.assign(new Error(navigator.onLine === false ? 'You are offline. Mail will load when the connection is back.' : 'Cannot reach the mail app. Check your connection and try again.'), { code: 'offline' });
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { code: data.code, status: res.status });
@@ -2002,6 +2002,33 @@
     openSignature();
   });
   $('#amNotify').addEventListener('click', toggleNotify);
+
+  /* ----- Installing as an app ----- */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  const installed = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let installPrompt = null;
+  const showInstall = () => $('#amInstall').classList.toggle('hidden', installed() || !(installPrompt || isIos));
+  window.addEventListener('beforeinstallprompt', (ev) => {
+    ev.preventDefault();
+    installPrompt = ev;
+    showInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    showInstall();
+    toast(`${APP_NAME} is installed.`);
+  });
+  $('#amInstall').addEventListener('click', async () => {
+    if (!installPrompt) return toast('To install: tap the Share button, then "Add to Home Screen".', false, null, 9000);
+    installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => {});
+    installPrompt = null;
+    showInstall();
+  });
+  showInstall();
   $('#amSignOutAll').addEventListener('click', async () => {
     if (!confirm(`Sign out of ${APP_NAME} on every device and browser, including this one?`)) return;
     C.initial = composeSnapshot();

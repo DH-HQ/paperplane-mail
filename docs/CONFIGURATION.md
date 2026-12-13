@@ -31,7 +31,9 @@ Create `servers.json` next to `server.js` (see `servers.example.json`). Each key
 | `LOGO_FILE` | built-in logo | Path to your logo (png, svg, jpg, webp), relative to the app folder |
 | `LOGO_TEXT` | see note | Text beside the logo. With your own logo the default is `Mail`; otherwise `APP_NAME`. Set it empty to show the logo alone |
 | `FAVICON_FILE` | built-in icon | Browser tab icon |
-| `ACCENT_COLOR` | `#2457d6` | Buttons and highlights, as `#rrggbb`. Darker and lighter shades are derived from it |
+| `ACCENT_COLOR` | `2457d6` | Buttons and highlights: six hex digits. Write it without `#`, or in quotes (`"#2457d6"`), because an unquoted `#` starts a comment in `.env`. Darker and lighter shades are derived from it |
+| `APP_SHORT_NAME` | `Mail` | Name under the icon of the installed app (12 characters at most) |
+| `APP_ICON_FILE` | built-in icon | Icon of the installed app: a square PNG, 512 px or larger |
 | `LOGIN_HINT` | generic line | Text under the email field on the sign-in page |
 
 Keep your logo files in a `branding/` folder; it is ignored by git.

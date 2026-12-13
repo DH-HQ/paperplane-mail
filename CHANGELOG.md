@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Installable as an app on phones and computers (web app manifest, service worker, app icons)
+- `APP_SHORT_NAME` and `APP_ICON_FILE` settings for the installed app
+- `ACCENT_COLOR` now also accepts six hex digits without `#`
+- Clearer message when the connection is lost
+
 ## 1.0.0
 
 First public release.
