@@ -2165,56 +2165,6 @@
   });
   $('#amNotify').addEventListener('click', toggleNotify);
 
-  /* ----- Sign-in animation -----
-     The logo's mark moves and turns into its place in the mail icon. The start
-     position is measured from the pictures, so it lines up with any logo. */
-  (function intro() {
-    const box = $('.login-intro');
-    if (!box) return;
-    const [logo, icon, mark] = [$('.intro-logo', box), $('.intro-icon', box), $('.intro-mark', box)];
-    const ready = (img) => (img.complete && img.naturalWidth ? Promise.resolve() : new Promise((res) => ((img.onload = res), (img.onerror = res)))).then(() => (img.decode ? img.decode().catch(() => {}) : null));
-    Promise.all([logo, icon, mark].map(ready)).then(() => {
-      if (!mark.naturalWidth || !logo.naturalWidth || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return box.classList.add('done');
-      try {
-        // Where the moving part sits inside the icon.
-        const n = 96;
-        const cv = document.createElement('canvas');
-        cv.width = cv.height = n;
-        const cx = cv.getContext('2d', { willReadFrequently: true });
-        cx.drawImage(mark, 0, 0, n, n);
-        const data = cx.getImageData(0, 0, n, n).data;
-        let x0 = n, y0 = n, x1 = -1, y1 = -1;
-        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (data[(y * n + x) * 4 + 3] > 40) {
-          if (x < x0) x0 = x;
-          if (x > x1) x1 = x;
-          if (y < y0) y0 = y;
-          if (y > y1) y1 = y;
-        }
-        if (x1 < 0) throw new Error('empty');
-        const size = 54;
-        const k = size / n;
-        const part = { cx: ((x0 + x1 + 1) / 2) * k, cy: ((y0 + y1 + 1) / 2) * k, w: (x1 - x0 + 1) * k, h: (y1 - y0 + 1) * k };
-        // Where the mark sits inside the logo, before it turns.
-        const [left, top, width] = box.dataset.box.split(' ').map(Number);
-        const turn = Number(box.dataset.turn) || 0;
-        const side = Math.abs(turn) % 180 === 90;
-        const logoW = (logo.naturalWidth / logo.naturalHeight) * size;
-        const startW = (width / 100) * logoW;
-        const s = startW / (side ? part.h : part.w);
-        const startH = (side ? part.w : part.h) * s;
-        box.style.setProperty('--ox', part.cx + 'px');
-        box.style.setProperty('--oy', part.cy + 'px');
-        box.style.setProperty('--dx', (left / 100) * logoW + startW / 2 - part.cx + 'px');
-        box.style.setProperty('--dy', (top / 100) * size + startH / 2 - part.cy + 'px');
-        box.style.setProperty('--s', String(s));
-        box.style.setProperty('--from', -turn + 'deg');
-        requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('play')));
-      } catch (e) {
-        box.classList.add('done');
-      }
-    });
-  })();
-
   /* ----- Installing as an app ----- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -77,17 +77,7 @@ const brand = {
   // The installed app: name under its icon, and the icon (a square PNG, 512 px or larger).
   shortName: (env.APP_SHORT_NAME || 'Mail').trim().slice(0, 12),
   iconFile: brandFile(env.APP_ICON_FILE),
-  // Sign-in animation: the logo is shown, then its mark moves, turns and becomes
-  // part of the tab icon, and the rest of the icon is drawn in. The mark file
-  // is that part of the icon alone, on the icon's own canvas. The box says where
-  // the mark sits in the logo, as "left top width" in percent of the logo's
-  // width (left, width) and height (top).
-  introMarkFile: brandFile(env.LOGIN_INTRO_MARK_FILE),
-  introBox: String(env.LOGIN_INTRO_MARK_BOX || '').trim().split(/[\s,]+/).map(Number),
-  introTurn: Number(env.LOGIN_INTRO_TURN === undefined ? 90 : env.LOGIN_INTRO_TURN) || 0,
 };
-if (brand.introBox.length !== 3 || brand.introBox.some((n) => !(n >= 0 && n <= 100))) brand.introBox = null;
-const introOn = Boolean(brand.logoFile && brand.introMarkFile && brand.introBox);
 // Next to the logo: the app name, or just "Mail" when the logo already carries the name.
 brand.logoText = (env.LOGO_TEXT === undefined ? (brand.logoFile ? 'Mail' : brand.appName) : env.LOGO_TEXT).trim().slice(0, 60);
 
@@ -739,13 +729,6 @@ const page = fs
       LOGO_TEXT: escapeHtml(brand.logoText),
       LOGIN_HINT: escapeHtml(brand.loginHint),
       LOGO_URL: brand.logoFile ? 'brand/logo' : 'logo.svg',
-      LOGIN_LOGO: introOn
-        ? `<div class="login-intro" role="img" aria-label="${escapeHtml(brand.appName)}" data-box="${brand.introBox.join(' ')}" data-turn="${Math.max(-360, Math.min(360, brand.introTurn))}">` +
-          `<img src="brand/logo?v=${assetVersion}" alt="" class="intro-logo">` +
-          `<img src="${brand.faviconFile ? 'brand/favicon' : 'favicon.svg'}?v=${assetVersion}" alt="" class="intro-icon">` +
-          `<img src="brand/intro-mark?v=${assetVersion}" alt="" class="intro-mark">` +
-          `<span class="intro-text">${escapeHtml(brand.logoText)}</span></div>`
-        : `<img src="${brand.logoFile ? 'brand/logo' : 'logo.svg'}?v=${assetVersion}" alt="${escapeHtml(brand.appName)}" class="login-logo">`,
       TOUCH_ICON_URL: brand.iconFile ? 'brand/icon' : 'icons/icon-192.png',
       THEME_COLOR: brand.accent || '#2457d6',
       FAVICON_URL: brand.faviconFile ? 'brand/favicon' : 'favicon.svg',
@@ -761,7 +744,6 @@ app.get(['/', '/index.html'], (req, res) => {
   res.type('html').send(page);
 });
 app.get('/brand/logo', (req, res) => (brand.logoFile ? res.sendFile(brand.logoFile, { maxAge: '7d' }) : res.redirect('/logo.svg')));
-app.get('/brand/intro-mark', (req, res) => (brand.introMarkFile ? res.sendFile(brand.introMarkFile, { maxAge: '7d' }) : res.status(404).end()));
 app.get('/brand/icon', (req, res) => (brand.iconFile ? res.sendFile(brand.iconFile, { maxAge: '7d' }) : res.redirect('/icons/icon-512.png')));
 
 // Lets phones and computers install the app (home screen icon, own window).
