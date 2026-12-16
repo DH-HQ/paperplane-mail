@@ -146,10 +146,22 @@
   </div>
 
   <div class="modal hidden" id="sigModal" role="dialog" aria-label="Signature">
-    <div class="modal-card">
+    <div class="modal-card wide">
       <h2>Signature</h2>
-      <p class="modal-sub">Added to new messages and replies. Ctrl+B, Ctrl+I and Ctrl+U format the text. Saved in this browser.</p>
-      <div class="editor sig-editor" id="sigEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Signature"></div>
+      <p class="modal-sub">Added to new messages and replies. Saved in this browser.</p>
+      <div class="sig-modes" role="tablist">
+        <button type="button" class="sig-mode on" data-mode="text" role="tab">Simple text</button>
+        <button type="button" class="sig-mode" data-mode="html" role="tab">Designed (HTML)</button>
+      </div>
+      <div id="sigTextPane">
+        <div class="editor sig-editor" id="sigEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Signature"></div>
+        <p class="sig-note">Ctrl+B, Ctrl+I and Ctrl+U format the text.</p>
+      </div>
+      <div id="sigHtmlPane" class="hidden">
+        <textarea id="sigCode" class="sig-code" spellcheck="false" aria-label="Signature HTML" placeholder="Paste the HTML code of your signature here"></textarea>
+        <p class="sig-note">Preview. Pictures must be web addresses that start with https://</p>
+        <div class="sig-preview" id="sigPreview"></div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn" id="sigCancel">Cancel</button>
         <button type="button" class="primary" id="sigSave">Save</button>

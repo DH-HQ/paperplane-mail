@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Designed signatures: paste the HTML of a signature (tables, colours, web pictures, links) and see a live preview. The design is kept through composing, drafts and sending
+- The signature window now has two modes, Simple text and Designed (HTML)
+
 ## 1.2.0
 
 - Conversations in the message list: a message and its replies show as one row, with the people in it and a message count that includes your replies from Sent

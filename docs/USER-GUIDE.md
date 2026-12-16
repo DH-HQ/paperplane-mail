@@ -49,8 +49,24 @@ looks in the current folder first and offers to look in all folders.
 
 - **Undo send** appears for a few seconds after you press Send.
 - Drafts are saved automatically while you type.
-- Set your **signature** in the account menu.
+- Set your **signature** in the account menu (see below).
 - Paste or drop images into the message, or attach files with the paperclip.
+
+## Signature
+
+Account menu, then **Signature**. It is added to every new message and reply,
+and is saved in the browser you set it in, so set it once on each device.
+
+- **Simple text**: type it. Ctrl+B, Ctrl+I and Ctrl+U format the text.
+- **Designed (HTML)**: paste the HTML code of a designed signature (tables,
+  colours, logo, social icons). A preview shows how it will look. Pictures
+  must be hosted on the web at an `https://` address; scripts and style sheets
+  are removed. In the message the signature is one block: you can delete it,
+  but not edit it.
+
+Recipients' mail programs decide the final look. Outlook on Windows ignores
+rounded corners and shadows, and many programs hide web pictures until the
+reader allows them.
 
 ## Install it as an app
 

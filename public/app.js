@@ -811,6 +811,10 @@
       if (n.nodeType === 3) out.appendChild(document.createTextNode(n.nodeValue));
       else if (n.nodeType === 1) {
         if (['SCRIPT', 'STYLE'].includes(n.tagName)) continue;
+        if (sigNodes.has(n)) {
+          out.appendChild(sigBlock(n));
+          continue;
+        }
         if (!ED_TAGS.has(n.tagName)) {
           cleanNode(n, out);
           continue;
@@ -832,7 +836,67 @@
     }
     return out;
   }
-  const editorHtml = () => cleanNode($('#cText'), document.createElement('div')).innerHTML.replace(/\n/g, '<br>');
+  const editorHtml = () =>
+    cleanNode($('#cText'), document.createElement('div'))
+      .innerHTML.replace(/\n/g, '<br>')
+      .replace(/ contenteditable="false"/g, '');
+
+  /* ----- Designed signatures -----
+     A signature the person pasted as HTML keeps its tables, colours and web
+     pictures. Only blocks this page created itself (kept in sigNodes) get this
+     wider allowance; everything else in a message stays as limited as before. */
+  const sigNodes = new WeakSet();
+  const SIG_TAGS = new Set([...ED_TAGS, 'TABLE', 'TBODY', 'THEAD', 'TFOOT', 'TR', 'TD', 'TH', 'H1', 'H2', 'H3', 'H4', 'HR', 'FONT', 'CENTER', 'SMALL', 'SUP', 'SUB']);
+  const SIG_ATTRS = ['width', 'height', 'alt', 'title', 'align', 'valign', 'cellpadding', 'cellspacing', 'border', 'colspan', 'rowspan', 'bgcolor', 'color', 'size', 'face', 'role'];
+  const sigStyle = (css) =>
+    String(css || '')
+      .split(';')
+      .map((d) => d.trim())
+      .filter((d) => d && !/url\s*\(|expression|@import|behavior|^position\s*:|javascript:/i.test(d))
+      .join(';');
+  function cleanSig(src, out) {
+    const inTable = ['TABLE', 'TBODY', 'THEAD', 'TFOOT', 'TR'].includes(src.tagName);
+    for (const n of src.childNodes) {
+      if (n.nodeType === 3) {
+        const text = n.nodeValue.replace(/\s+/g, ' ');
+        if (text.trim() || !inTable) out.appendChild(document.createTextNode(text));
+      } else if (n.nodeType === 1) {
+        if (['SCRIPT', 'STYLE'].includes(n.tagName)) continue;
+        if (!SIG_TAGS.has(n.tagName)) {
+          cleanSig(n, out);
+          continue;
+        }
+        const el = document.createElement(n.tagName);
+        for (const name of SIG_ATTRS) if (n.hasAttribute(name)) el.setAttribute(name, n.getAttribute(name).slice(0, 200));
+        const style = sigStyle(n.getAttribute('style'));
+        if (style) el.setAttribute('style', style);
+        if (n.tagName === 'A') {
+          const href = (n.getAttribute('href') || '').trim();
+          if (/^(https?:|mailto:|tel:)/i.test(href)) el.setAttribute('href', href);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener');
+        }
+        if (n.tagName === 'IMG') {
+          const url = (n.getAttribute('src') || '').trim();
+          if (!/^(https:\/\/|data:image\/(png|jpe?g|gif|webp);base64,)/i.test(url)) continue;
+          el.setAttribute('src', url);
+        }
+        cleanSig(n, el);
+        out.appendChild(el);
+      }
+    }
+    return out;
+  }
+  // The signature as a block for the message editor. It is kept in one piece.
+  function sigBlock(from) {
+    const el = document.createElement('div');
+    el.setAttribute('data-sig', '1');
+    el.setAttribute('contenteditable', 'false');
+    el.setAttribute('style', 'white-space:normal');
+    cleanSig(from, el);
+    sigNodes.add(el);
+    return el;
+  }
   const editorText = () => $('#cText').innerText.replace(/\u00a0/g, ' ');
   const setEditorText = (text) => {
     $('#cText').innerHTML = esc(text || '').replace(/\n/g, '<br>');
@@ -906,7 +970,12 @@
     if (sig) {
       // The signature goes under the new text and above any quoted message.
       const block = document.createElement('div');
-      block.innerHTML = `<br><div>-- </div><div>${sig}</div>`;
+      if (designedSig()) {
+        const holder = document.createElement('div');
+        holder.innerHTML = sig;
+        block.appendChild(document.createElement('br'));
+        block.appendChild(sigBlock(holder));
+      } else block.innerHTML = `<br><div>-- </div><div>${sig}</div>`;
       const ed = $('#cText');
       ed.insertBefore(block, ed.firstChild);
       ed.insertBefore(document.createElement('br'), ed.firstChild);
@@ -1590,6 +1659,8 @@
         const only = holder.children.length === 1 && holder.firstElementChild;
         if (only && only.tagName === 'DIV' && /font-family:Arial/.test(only.getAttribute('style') || '')) holder.innerHTML = only.innerHTML;
       }
+      // A designed signature saved with this draft keeps its design.
+      for (const n of holder.querySelectorAll('[data-sig]')) if (!n.parentElement.closest('[data-sig], blockquote')) sigNodes.add(n);
       openCompose({
         title: 'Draft',
         isDraft: true,
@@ -1688,18 +1759,45 @@
   }
 
   /* ----- Signature ----- */
-  const signatureHtml = () => String(store.get('signature', '') || '');
-  function openSignature() {
-    $('#sigEditor').innerHTML = signatureHtml();
-    $('#sigModal').classList.remove('hidden');
-    $('#sigEditor').focus();
+  const designedSig = () => store.get('signatureMode', 'text') === 'html' && Boolean(store.get('signatureDesign', ''));
+  const signatureHtml = () => String((designedSig() ? store.get('signatureDesign', '') : store.get('signature', '')) || '');
+  let sigMode = 'text';
+  function showSigMode(mode) {
+    sigMode = mode;
+    for (const b of document.querySelectorAll('.sig-mode')) b.classList.toggle('on', b.dataset.mode === mode);
+    $('#sigTextPane').classList.toggle('hidden', mode !== 'text');
+    $('#sigHtmlPane').classList.toggle('hidden', mode !== 'html');
   }
+  function previewSig() {
+    const holder = document.createElement('div');
+    holder.innerHTML = $('#sigCode').value;
+    const box = $('#sigPreview');
+    box.innerHTML = '';
+    cleanSig(holder, box);
+    if (!box.innerHTML.trim()) box.innerHTML = '<span class="none">Nothing to show yet.</span>';
+  }
+  function openSignature() {
+    $('#sigEditor').innerHTML = String(store.get('signature', '') || '');
+    $('#sigCode').value = String(store.get('signatureDesign', '') || '');
+    previewSig();
+    showSigMode(store.get('signatureMode', 'text') === 'html' ? 'html' : 'text');
+    $('#sigModal').classList.remove('hidden');
+    (sigMode === 'html' ? $('#sigCode') : $('#sigEditor')).focus();
+  }
+  for (const b of document.querySelectorAll('.sig-mode')) b.addEventListener('click', () => showSigMode(b.dataset.mode));
+  $('#sigCode').addEventListener('input', previewSig);
   $('#sigCancel').addEventListener('click', () => $('#sigModal').classList.add('hidden'));
   $('#sigSave').addEventListener('click', () => {
     const html = cleanNode($('#sigEditor'), document.createElement('div')).innerHTML;
     store.set('signature', $('#sigEditor').innerText.trim() ? html : '');
+    const holder = document.createElement('div');
+    holder.innerHTML = $('#sigCode').value;
+    const design = cleanSig(holder, document.createElement('div'));
+    const has = Boolean(design.innerText.trim() || design.querySelector('img'));
+    store.set('signatureDesign', has ? design.innerHTML : '');
+    store.set('signatureMode', sigMode === 'html' && has ? 'html' : 'text');
     $('#sigModal').classList.add('hidden');
-    toast('Signature saved. It is added to new messages.');
+    toast(signatureHtml() ? 'Signature saved. It is added to new messages.' : 'Signature removed.');
   });
   $('#sigEditor').addEventListener('paste', (ev) => {
     ev.preventDefault();

@@ -38,6 +38,7 @@ The people and messages in the screenshots are fictional.
 **Reading and organizing**
 
 - Inbox tabs: Primary, Promotions, Social and Updates, sorted automatically, with a per-sender override
+- Designed HTML signatures (tables, logo, social icons) with live preview, or a simple text signature
 - Gmail-style conversations: a message and its replies show as one row with the people and a count, and open as one stacked thread that includes your own replies from Sent
 - Archive, delete, move or mark a whole conversation at once
 - Folders with unread counts; create, rename and delete your own
