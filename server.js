@@ -77,9 +77,11 @@ const brand = {
   // The installed app: name under its icon, and the icon (a square PNG, 512 px or larger).
   shortName: (env.APP_SHORT_NAME || 'Mail').trim().slice(0, 12),
   iconFile: brandFile(env.APP_ICON_FILE),
-  // Sign-in animation: the logo is shown, then its mark turns into the app icon.
-  // The mark is a cut-out of the logo; the box says where it sits in the logo,
-  // as "left top width" in percent of the logo's width and height.
+  // Sign-in animation: the logo is shown, then its mark moves, turns and becomes
+  // part of the tab icon, and the rest of the icon is drawn in. The mark file
+  // is that part of the icon alone, on the icon's own canvas. The box says where
+  // the mark sits in the logo, as "left top width" in percent of the logo's
+  // width (left, width) and height (top).
   introMarkFile: brandFile(env.LOGIN_INTRO_MARK_FILE),
   introBox: String(env.LOGIN_INTRO_MARK_BOX || '').trim().split(/[\s,]+/).map(Number),
   introTurn: Number(env.LOGIN_INTRO_TURN === undefined ? 90 : env.LOGIN_INTRO_TURN) || 0,
@@ -738,10 +740,10 @@ const page = fs
       LOGIN_HINT: escapeHtml(brand.loginHint),
       LOGO_URL: brand.logoFile ? 'brand/logo' : 'logo.svg',
       LOGIN_LOGO: introOn
-        ? `<div class="login-intro" role="img" aria-label="${escapeHtml(brand.appName)}" style="--ml:${brand.introBox[0]}%;--mt:${brand.introBox[1]}%;--mw:${brand.introBox[2]}%;--turn:${Math.max(-360, Math.min(360, brand.introTurn))}deg">` +
+        ? `<div class="login-intro" role="img" aria-label="${escapeHtml(brand.appName)}" data-box="${brand.introBox.join(' ')}" data-turn="${Math.max(-360, Math.min(360, brand.introTurn))}">` +
           `<img src="brand/logo?v=${assetVersion}" alt="" class="intro-logo">` +
-          `<img src="brand/intro-mark?v=${assetVersion}" alt="" class="intro-mark">` +
           `<img src="${brand.faviconFile ? 'brand/favicon' : 'favicon.svg'}?v=${assetVersion}" alt="" class="intro-icon">` +
+          `<img src="brand/intro-mark?v=${assetVersion}" alt="" class="intro-mark">` +
           `<span class="intro-text">${escapeHtml(brand.logoText)}</span></div>`
         : `<img src="${brand.logoFile ? 'brand/logo' : 'logo.svg'}?v=${assetVersion}" alt="${escapeHtml(brand.appName)}" class="login-logo">`,
       TOUCH_ICON_URL: brand.iconFile ? 'brand/icon' : 'icons/icon-192.png',

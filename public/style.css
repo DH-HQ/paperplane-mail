@@ -513,27 +513,38 @@ body.wall-dark .nav-item:focus-visible, body.wall-dark .topbar > .icon-btn:focus
   flex-direction: column;
 }
 .login-logo { height: 54px; width: auto; align-self: flex-start; margin-bottom: 22px; }
-/* Sign-in animation: the logo, then its mark turns into the app icon. */
-.login-intro { position: relative; height: 54px; align-self: flex-start; margin-bottom: 22px; --t: 3s; }
+/* Sign-in animation: the logo; its mark moves and turns into place as part of
+   the mail icon; the rest of the icon is drawn in; the name appears.
+   app.js measures the pictures, sets --dx --dy --s --ox --oy and adds .play. */
+.login-intro { position: relative; height: 54px; align-self: flex-start; margin-bottom: 22px; --t: 3.6s; }
 .login-intro img { display: block; }
-.intro-logo { height: 100%; width: auto; animation: intro-logo var(--t) ease both; }
-.intro-mark { position: absolute; left: var(--ml); top: var(--mt); width: var(--mw); height: auto; animation: intro-mark var(--t) ease both; }
-.intro-icon { position: absolute; left: 0; top: 0; height: 100%; width: auto; aspect-ratio: 1; object-fit: contain; animation: intro-icon var(--t) ease both; }
-.intro-text { position: absolute; left: 66px; top: 0; line-height: 54px; font-size: 24px; color: #3c3c43; white-space: nowrap; animation: intro-text var(--t) ease both; }
-@keyframes intro-logo { 0%, 40% { opacity: 1; } 55%, 100% { opacity: 0; } }
+.intro-logo { height: 100%; width: auto; }
+.intro-mark, .intro-icon { position: absolute; left: 0; top: 0; width: 54px; height: 54px; opacity: 0; }
+.intro-mark { transform-origin: var(--ox, 50%) var(--oy, 50%); will-change: transform, opacity; backface-visibility: hidden; }
+.intro-text { position: absolute; left: 66px; top: 0; line-height: 54px; font-size: 24px; color: #3c3c43; white-space: nowrap; opacity: 0; }
+.login-intro.play .intro-logo { animation: intro-logo var(--t) linear both; }
+.login-intro.play .intro-mark { animation: intro-mark var(--t) linear both; }
+.login-intro.play .intro-icon { animation: intro-icon var(--t) linear both; }
+.login-intro.play .intro-text { animation: intro-text var(--t) linear both; }
+.login-intro.done .intro-logo { opacity: 0; }
+.login-intro.done .intro-icon, .login-intro.done .intro-text { opacity: 1; }
+@keyframes intro-logo {
+  0%, 25% { opacity: 1; animation-timing-function: ease-in-out; }
+  39%, 100% { opacity: 0; }
+}
 @keyframes intro-mark {
-  0%, 55% { opacity: 1; transform: rotate(0deg); }
-  70% { opacity: 1; }
-  84%, 100% { opacity: 0; transform: rotate(var(--turn)); }
+  0%, 22% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--from)) scale(var(--s)); animation-timing-function: ease-out; }
+  34%, 40% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--from)) scale(var(--s)); animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
+  72%, 100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
 }
 @keyframes intro-icon {
-  0%, 55% { opacity: 0; left: calc(var(--ml) + var(--mw) / 2 - 27px); transform: rotate(calc(var(--turn) * -1)); }
-  70% { opacity: .15; }
-  84% { opacity: 1; left: calc(var(--ml) + var(--mw) / 2 - 27px); transform: rotate(0deg); }
-  100% { opacity: 1; left: 0; transform: rotate(0deg); }
+  0%, 70% { opacity: 1; clip-path: inset(0 0 100% 0); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  90%, 100% { opacity: 1; clip-path: inset(0 0 0 0); }
 }
-@keyframes intro-text { 0%, 86% { opacity: 0; transform: translateX(-8px); } 100% { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .login-intro { --t: .01s; } }
+@keyframes intro-text {
+  0%, 84% { opacity: 0; transform: translateX(-10px); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: translateX(0); }
+}
 .login-card form { display: flex; flex-direction: column; flex: 1; }
 .login-card h1 { margin: 0; font-size: 26px; font-weight: 500; }
 .login-sub { margin: 8px 0 30px; font-size: 16px; color: #26262c; }
