@@ -7,7 +7,7 @@
 - **Bring your own mail server.** Dovecot, Postfix, Mailcow, Mailu, Mail-in-a-Box, Stalwart, or a hosted provider with IMAP access.
 - **No database, nothing to migrate.** Mail stays on your mail server. Paperplane stores no messages and no passwords on disk.
 - **Runs anywhere Node.js runs.** A small VPS, Docker, or the Node.js app feature of cPanel shared hosting.
-- **Your brand.** Set a name, logo and accent colour in one file. No code changes.
+- **Your brand.** Set a name, logo and accent colour in one file. No code changes. Optional animated sign-in logo that turns your mark into the mail icon.
 - **Installs like an app.** Add it to a phone's home screen or a computer's desktop: own icon, own window, no app store.
 
 ## Contents

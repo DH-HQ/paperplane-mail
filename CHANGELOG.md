@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Optional sign-in animation: the logo is shown, then its mark turns into the mail icon (`LOGIN_INTRO_MARK_FILE`, `LOGIN_INTRO_MARK_BOX`, `LOGIN_INTRO_TURN`). People who ask their device for reduced motion see the end state at once
+
 ## 1.3.0
 
 - Designed signatures: paste the HTML of a signature (tables, colours, web pictures, links) and see a live preview. The design is kept through composing, drafts and sending
