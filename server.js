@@ -1,4 +1,4 @@
-// Paperplane Mail - open-source webmail for any IMAP/SMTP mailbox.
+// D-Mail - open-source webmail for any IMAP/SMTP mailbox.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 const path = require('path');
@@ -69,7 +69,7 @@ const brandFile = (v) => {
   return /\.(png|svg|jpe?g|webp|ico)$/i.test(file) && fs.existsSync(file) ? file : '';
 };
 const brand = {
-  appName: (env.APP_NAME || 'Paperplane Mail').trim().slice(0, 60),
+  appName: (env.APP_NAME || 'D-Mail').trim().slice(0, 60),
   logoFile: brandFile(env.LOGO_FILE),
   faviconFile: brandFile(env.FAVICON_FILE),
   accent: hex(env.ACCENT_COLOR),

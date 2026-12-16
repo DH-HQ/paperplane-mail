@@ -1,6 +1,6 @@
 {
-  "name": "paperplane-mail",
-  "version": "1.3.0",
+  "name": "d-mail",
+  "version": "1.4.0",
   "description": "Modern open-source webmail for any IMAP/SMTP mailbox. A self-hosted Roundcube alternative with inbox tabs, conversations and your own branding.",
   "license": "AGPL-3.0-or-later",
   "main": "server.js",
@@ -29,11 +29,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/DH-HQ/paperplane-mail.git"
+    "url": "git+https://github.com/DH-HQ/d-mail.git"
   },
-  "homepage": "https://github.com/DH-HQ/paperplane-mail#readme",
+  "homepage": "https://github.com/DH-HQ/d-mail#readme",
   "bugs": {
-    "url": "https://github.com/DH-HQ/paperplane-mail/issues"
+    "url": "https://github.com/DH-HQ/d-mail/issues"
   },
   "author": "Developers Hub (https://developers-hub.com)"
 }

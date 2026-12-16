@@ -1,4 +1,4 @@
-/* Paperplane Mail. SPDX-License-Identifier: AGPL-3.0-or-later */
+/* D-Mail. SPDX-License-Identifier: AGPL-3.0-or-later */
 // Makes the app installable and quick to open. It keeps only the app's own
 // page, script, styles and pictures. Mail and anything under /api/ is never
 // stored: it always comes from the server.

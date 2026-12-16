@@ -10,7 +10,7 @@ You can expect a first reply within a few working days. Once a fix is released, 
 
 ## Scope
 
-Paperplane Mail is a webmail client. Reports about the app itself are in scope: session handling, the display of untrusted email content, request forgery, sign-in throttling and similar. Problems in your mail server, reverse proxy or hosting are not.
+D-Mail is a webmail client. Reports about the app itself are in scope: session handling, the display of untrusted email content, request forgery, sign-in throttling and similar. Problems in your mail server, reverse proxy or hosting are not.
 
 ## Supported versions
 

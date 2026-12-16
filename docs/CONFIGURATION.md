@@ -27,7 +27,7 @@ Create `servers.json` next to `server.js` (see `servers.example.json`). Each key
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `APP_NAME` | `Paperplane Mail` | Browser tab, sign-in page, notifications |
+| `APP_NAME` | `D-Mail` | Browser tab, sign-in page, notifications |
 | `LOGO_FILE` | built-in logo | Path to your logo (png, svg, jpg, webp), relative to the app folder |
 | `LOGO_TEXT` | see note | Text beside the logo. With your own logo the default is `Mail`; otherwise `APP_NAME`. Set it empty to show the logo alone |
 | `FAVICON_FILE` | built-in icon | Browser tab icon |

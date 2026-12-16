@@ -1,4 +1,4 @@
-/* Paperplane Mail. SPDX-License-Identifier: AGPL-3.0-or-later */
+/* D-Mail. SPDX-License-Identifier: AGPL-3.0-or-later */
 (() => {
   'use strict';
 
@@ -225,6 +225,7 @@
 
   function renderToolbar() {
     const tb = $('#toolbar');
+    document.body.classList.toggle('reading', Boolean(S.open) && !S.blocked);
     if (S.blocked) {
       tb.innerHTML = '';
       return;
@@ -1292,6 +1293,14 @@
   });
 
   $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('nav-collapsed'));
+  // On a phone the menu lies over the mail: a tap outside it closes it.
+  $('.layout').addEventListener('click', (ev) => {
+    if (window.innerWidth <= 860 && !document.body.classList.contains('nav-collapsed') && !ev.target.closest('#sidebar')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      document.body.classList.add('nav-collapsed');
+    }
+  }, true);
   if (window.innerWidth <= 860) document.body.classList.add('nav-collapsed');
 
   $('#folders').addEventListener('click', (ev) => {

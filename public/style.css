@@ -497,6 +497,7 @@ body.wall-dark .nav-item:focus-visible, body.wall-dark .topbar > .icon-btn:focus
   z-index: 40;
   background: var(--bg);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 16px;
   overflow-y: auto;
@@ -718,7 +719,7 @@ body.wall-dark .nav-new { color: rgba(255, 255, 255, .85); }
 .chip .chip-dl:hover, .chip .chip-open:hover { color: var(--accent-ink); }
 
 /* ---------- Dialogs ---------- */
-.modal { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .45); display: grid; place-items: center; padding: 16px; }
+.modal { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .45); display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px; overflow-y: auto; }
 .modal-card { width: 560px; max-width: 100%; background: #fff; border-radius: 16px; padding: 22px 24px 18px; box-shadow: var(--shadow); }
 .modal-card h2 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
 .modal-sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
@@ -756,6 +757,10 @@ html, body { overflow-x: hidden; }
   .reader h1, .r-body, .r-atts, .r-actions, .img-banner, .warn-banner, .r-thread { margin-left: 0; }
   .nav-tools { display: flex; }
   .nav-row .count { visibility: hidden; }
+  .brand { min-width: 0; }
+  /* The menu slides over the mail; a tap outside it closes it. */
+  body:not(.nav-collapsed) .layout::before { content: ""; position: fixed; inset: 64px 0 0 0; z-index: 9; background: rgba(0, 0, 0, .35); }
+
 }
 @media (max-width: 600px) {
   .topbar { height: 56px; padding: 0 8px 0 4px; gap: 4px; }
@@ -763,7 +768,6 @@ html, body { overflow-x: hidden; }
   .search { height: 40px; min-width: 0; }
   .account { flex: none; }
   .brand { flex: none; }
-  .search input { font-size: 15px; }
   .sidebar { top: 56px; width: 82vw; max-width: 300px; }
   .panel { margin: 0; border-radius: 12px 12px 0 0; }
   body.nav-collapsed .panel { margin-left: 0; }
@@ -791,6 +795,37 @@ html, body { overflow-x: hidden; }
   .account-menu { position: fixed; top: 56px; right: 8px; left: 8px; width: auto; }
   .login-card { padding: 28px 22px; }
   #moveSelect, #tabSelect { max-width: 110px; flex: none; }
-  .toolbar { overflow-x: auto; }
-  .fab { display: grid; }
+  .toolbar { overflow-x: auto; scrollbar-width: none; gap: 0; padding: 0 6px 0 4px; }
+  .toolbar::-webkit-scrollbar, .tabs::-webkit-scrollbar { display: none; }
+  .tabs { scrollbar-width: none; }
+  .toolbar .divider { margin: 0 2px; }
+  .toolbar .icon-btn { width: 44px; height: 44px; }
+  #moveSelect, #tabSelect { margin-left: 4px; height: 36px; }
+  .fab { display: grid; right: calc(16px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); }
+  body.reading .fab, body:has(#compose:not(.hidden)) .fab, body:has(.modal:not(.hidden)) .fab { display: none; }
+  body:not(.nav-collapsed) .layout::before { top: 56px; }
+  .sidebar { padding-bottom: env(safe-area-inset-bottom); overflow-y: auto; }
+  .nav-item, .nav-row { min-height: 44px; }
+  .topbar .icon-btn, .account { width: 40px; height: 40px; }
+  .row { padding-top: 10px; padding-bottom: 10px; }
+  .row .cb, .row .star { width: 40px; height: 40px; }
+  .row .who { font-size: 15px; }
+  .row .subj { padding-left: 82px; font-size: 14px; }
+  .reader { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+  .r-body { overflow-x: auto; }
+  .r-actions .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  /* 16px stops phones zooming the page when a field is tapped. */
+  input, textarea, select, [contenteditable] { font-size: 16px; }
+  .compose-foot { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .compose-head { height: 52px; }
+  .compose-head .icon-btn { width: 44px; height: 44px; }
+  .login { padding: 0; background: #fff; place-items: stretch; }
+  .login-card { width: auto; min-height: 100%; border: 0; border-radius: 0; padding: 40px 24px calc(28px + env(safe-area-inset-bottom)); }
+  .login-actions .primary { min-height: 44px; }
+  .modal { padding: 0; place-items: end stretch; }
+  .modal-card, .modal-card.wide { width: auto; max-height: 92vh; max-height: 92dvh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 20px 18px calc(16px + env(safe-area-inset-bottom)); }
+  .modal-actions .btn, .modal-actions .primary { min-height: 44px; flex: 1; justify-content: center; }
+  .account-menu { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; }
+  .account-menu .btn { min-height: 44px; }
+  .lightbox { padding: 8px; }
 }

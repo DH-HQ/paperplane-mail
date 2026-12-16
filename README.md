@@ -1,11 +1,11 @@
-# Paperplane Mail: open-source webmail for any IMAP mailbox
+# D-Mail: open-source webmail for any IMAP mailbox
 
-**A modern, self-hosted webmail client and Roundcube alternative.** Paperplane Mail gives the mailboxes on your own domain a clean, fast, Gmail-style interface with inbox tabs, conversations, undo send and your organization's own name, logo and colour. It talks plain IMAP and SMTP, so it works with the mail server or email provider you already have.
+**A modern, self-hosted webmail client and Roundcube alternative.** D-Mail gives the mailboxes on your own domain a clean, fast, Gmail-style interface with inbox tabs, conversations, undo send and your organization's own name, logo and colour. It talks plain IMAP and SMTP, so it works with the mail server or email provider you already have.
 
-![Paperplane Mail inbox with a photo background](docs/screenshots/inbox-photo-background.png)
+![D-Mail inbox with a photo background](docs/screenshots/inbox-photo-background.png)
 
 - **Bring your own mail server.** Dovecot, Postfix, Mailcow, Mailu, Mail-in-a-Box, Stalwart, or a hosted provider with IMAP access.
-- **No database, nothing to migrate.** Mail stays on your mail server. Paperplane stores no messages and no passwords on disk.
+- **No database, nothing to migrate.** Mail stays on your mail server. D-Mail stores no messages and no passwords on disk.
 - **Runs anywhere Node.js runs.** A small VPS, Docker, or the Node.js app feature of cPanel shared hosting.
 - **Your brand.** Set a name, logo and accent colour in one file. No code changes.
 - **Installs like an app.** Add it to a phone's home screen or a computer's desktop: own icon, own window, no app store.
@@ -82,8 +82,8 @@ The people and messages in the screenshots are fictional.
 You need [Node.js](https://nodejs.org) 20 or newer and a mailbox with IMAP and SMTP access.
 
 ```bash
-git clone https://github.com/DH-HQ/paperplane-mail.git
-cd paperplane-mail
+git clone https://github.com/DH-HQ/d-mail.git
+cd d-mail
 npm install
 cp .env.example .env
 ```
@@ -138,7 +138,7 @@ LOGIN_HINT=Use your Acme email address and its usual password.
 
 **Domains at different mail providers**
 
-Copy `servers.example.json` to `servers.json` and give each domain its own IMAP and SMTP server. People sign in on the same page; Paperplane picks the server from the part after the `@`.
+Copy `servers.example.json` to `servers.json` and give each domain its own IMAP and SMTP server. People sign in on the same page; D-Mail picks the server from the part after the `@`.
 
 ```json
 {
@@ -164,7 +164,7 @@ PUBLIC_HOST=mail.yourcompany.com
 
 ## Security
 
-Paperplane Mail was built for a company's real mailboxes, so the defaults are strict.
+D-Mail was built for a company's real mailboxes, so the defaults are strict.
 
 - **No passwords on disk.** Each person signs in with their own email address and password, which the mail server checks. The session lives in an AES-256-GCM sealed, `HttpOnly`, `Secure`, `SameSite=Strict` cookie.
 - **No mail on disk.** Messages are fetched from the mail server when asked for. Recently opened messages are held in memory for a few minutes and then dropped.
@@ -178,9 +178,9 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## How it compares to Roundcube, SnappyMail and others
 
-Roundcube, SnappyMail and RainLoop are mature PHP webmail clients with many years of use behind them. Paperplane Mail is younger and deliberately smaller. This table is meant to help you choose, including when the answer is not Paperplane.
+Roundcube, SnappyMail and RainLoop are mature PHP webmail clients with many years of use behind them. D-Mail is younger and deliberately smaller. This table is meant to help you choose, including when the answer is not D-Mail.
 
-| | Paperplane Mail | Roundcube | SnappyMail |
+| | D-Mail | Roundcube | SnappyMail |
 |---|---|---|---|
 | Runs on | Node.js | PHP | PHP |
 | Database needed | No | Yes | No |
@@ -193,15 +193,15 @@ Roundcube, SnappyMail and RainLoop are mature PHP webmail clients with many year
 | PGP encryption | No | Yes | Yes |
 | Translations | English only | 80+ languages | Many |
 
-Choose Paperplane Mail if you want a modern inbox for a team with almost no setup. Choose Roundcube or SnappyMail if you need plugins, Sieve filters, PGP or another language today.
+Choose D-Mail if you want a modern inbox for a team with almost no setup. Choose Roundcube or SnappyMail if you need plugins, Sieve filters, PGP or another language today.
 
 ## FAQ
 
-**Is Paperplane Mail a Roundcube alternative?**
+**Is D-Mail a Roundcube alternative?**
 Yes. It is a webmail client for your own IMAP server, like Roundcube, with a different focus: a modern interface and very little to set up, rather than plugins.
 
 **Can I get a Gmail-like interface for email on my own domain?**
-That is what it is for. You keep your mail server or provider and get tabs, conversations, undo send and a familiar layout on top. Paperplane Mail is an independent project and is not affiliated with Google or Gmail.
+That is what it is for. You keep your mail server or provider and get tabs, conversations, undo send and a familiar layout on top. D-Mail is an independent project and is not affiliated with Google or Gmail.
 
 **Which mail servers and providers does it work with?**
 Any server that offers standard IMAP and SMTP with password sign-in, including self-hosted Dovecot and Postfix setups and bundles such as Mailcow, Mailu and Mail-in-a-Box. It was built and is used daily against Purelymail. Providers that only allow OAuth sign-in for IMAP are not supported.
@@ -216,7 +216,7 @@ Yes, if the host offers Node.js apps (for example cPanel's "Setup Node.js App").
 Yes. Everyone signs in with their own mailbox. Use `ALLOWED_DOMAINS` to keep it to your organization.
 
 **Is there a hosted version?**
-No. Paperplane Mail is self-hosted only.
+No. D-Mail is self-hosted only.
 
 ## Contributing
 
@@ -230,4 +230,4 @@ The background photos in `public/walls` come from [Unsplash](https://unsplash.co
 
 ## Licence
 
-[GNU Affero General Public License v3.0 or later](LICENSE). You may use, change and share Paperplane Mail freely. If you run a modified version for other people over a network, you must make your changes available to them under the same licence.
+[GNU Affero General Public License v3.0 or later](LICENSE). You may use, change and share D-Mail freely. If you run a modified version for other people over a network, you must make your changes available to them under the same licence.

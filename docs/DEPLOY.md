@@ -1,4 +1,4 @@
-# Putting Paperplane Mail online
+# Putting D-Mail online
 
 Whatever you run it on, three things matter:
 
@@ -9,23 +9,23 @@ Whatever you run it on, three things matter:
 ## VPS with Caddy and systemd
 
 ```bash
-sudo useradd --system --create-home --home-dir /opt/paperplane paperplane
-sudo -u paperplane git clone https://github.com/DH-HQ/paperplane-mail.git /opt/paperplane/app
-cd /opt/paperplane/app
-sudo -u paperplane npm ci --omit=dev
-sudo -u paperplane cp .env.example .env   # then edit it
+sudo useradd --system --create-home --home-dir /opt/d-mail dmail
+sudo -u dmail git clone https://github.com/DH-HQ/d-mail.git /opt/d-mail/app
+cd /opt/d-mail/app
+sudo -u dmail npm ci --omit=dev
+sudo -u dmail cp .env.example .env   # then edit it
 ```
 
-`/etc/systemd/system/paperplane-mail.service`:
+`/etc/systemd/system/d-mail.service`:
 
 ```ini
 [Unit]
-Description=Paperplane Mail
+Description=D-Mail
 After=network-online.target
 
 [Service]
-User=paperplane
-WorkingDirectory=/opt/paperplane/app
+User=dmail
+WorkingDirectory=/opt/d-mail/app
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 NoNewPrivileges=true
@@ -36,7 +36,7 @@ WantedBy=multi-user.target
 ```
 
 ```bash
-sudo systemctl enable --now paperplane-mail
+sudo systemctl enable --now d-mail
 ```
 
 `/etc/caddy/Caddyfile` (Caddy obtains the certificate itself):
@@ -80,15 +80,15 @@ The container listens on `127.0.0.1:4780`; point Caddy or nginx at it as above. 
 Works on hosts that run Node.js apps through Passenger.
 
 1. Create the subdomain, for example `mail.yourcompany.com`.
-2. Upload the project to a folder outside `public_html`, for example `~/paperplane-mail`.
-3. In cPanel open **Setup Node.js App** and create an application: Node.js 20 or newer, application root `paperplane-mail`, application URL your subdomain, startup file `server.js`.
+2. Upload the project to a folder outside `public_html`, for example `~/d-mail`.
+3. In cPanel open **Setup Node.js App** and create an application: Node.js 20 or newer, application root `d-mail`, application URL your subdomain, startup file `server.js`.
 4. Press **Run NPM Install**.
 5. Create `.env` in the application root. Leave `PORT` out; the host supplies it.
 6. Press **Restart**.
 
 Notes for shared hosting:
 
-- Some hosts block outgoing port 993. Use `IMAP_PORT=143`; Paperplane then requires STARTTLS before signing in.
+- Some hosts block outgoing port 993. Use `IMAP_PORT=143`; D-Mail then requires STARTTLS before signing in.
 - After changing `server.js` or `.env`, restart the app from the same cPanel page.
 - Turn on "Force HTTPS" for the subdomain.
 
@@ -96,14 +96,14 @@ Notes for shared hosting:
 
 - Add a cache rule that bypasses the cache for the mail hostname.
 - Use SSL mode "Full (strict)".
-- Paperplane reads the visitor's address from `CF-Connecting-IP` for sign-in throttling.
+- D-Mail reads the visitor's address from `CF-Connecting-IP` for sign-in throttling.
 
 ## Updating
 
 ```bash
 git pull
 npm ci --omit=dev
-sudo systemctl restart paperplane-mail   # or restart from cPanel / docker compose up -d --build
+sudo systemctl restart d-mail   # or restart from cPanel / docker compose up -d --build
 ```
 
 Browsers pick up new scripts and styles automatically; their addresses carry a fingerprint of the content.

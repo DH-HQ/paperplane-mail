@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Paperplane Mail aims to stay small: one server file, one page script, no build step and no database. Changes that keep it that way are the easiest to accept.
+Thanks for helping. D-Mail aims to stay small: one server file, one page script, no build step and no database. Changes that keep it that way are the easiest to accept.
 
 ## Running it locally
 

@@ -1,4 +1,4 @@
-# Using Paperplane Mail
+# Using D-Mail
 
 A short guide for the people who read and write mail in it. For installing and
 configuring the server, see [DEPLOY.md](DEPLOY.md) and [CONFIGURATION.md](CONFIGURATION.md).
